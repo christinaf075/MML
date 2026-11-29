@@ -40,6 +40,16 @@
         return { lot: COMPLEXITY.lot[idx], bc: COMPLEXITY.bc[idx], mml: COMPLEXITY.mml[idx] }
 }
 
+// block phones and tablets: the task needs arrow keys
+var isTouchOnly = window.matchMedia("(pointer: coarse)").matches &&
+                  !window.matchMedia("(any-pointer: fine)").matches;
+if (isTouchOnly) {
+    alert("Phones and tablets are not allowed for this study. " +
+          "Please return using a laptop or desktop computer with a keyboard.");
+    window.location.href = "https://uwaterloo.sona-systems.com/";
+    throw new Error("touch-only device");
+}
+
     // set background colour
       document.body.style.backgroundColor = "grey";
 
