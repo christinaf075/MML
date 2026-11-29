@@ -51,7 +51,7 @@ if ($pid === null) {
     <body>
     <script>
       var jssonaid = <?php echo json_encode($_POST['sonaid']); ?>;
-      var jsprotocol = <?php echo json_encode($_POST['protocol']); ?>;
+      var jsprotocol = <?php echo json_encode($protocol); ?>;	       
       var jsconsent = <?php echo json_encode($_POST['consent']); ?>;
 
       if (jsconsent !== "Accept") {
@@ -85,7 +85,8 @@ if (isTouchOnly) {
       document.body.style.backgroundColor = "grey";
 
     // initialise jsPsych (v8). The save-and-redirect happens in on_finish, which also fires when endExperiment() is called.
-    const participantID = String(Math.floor(100000+ Math.random()*900000))
+    const participantID = <?php echo json_encode($pid); ?>;
+
     let withdrew = false
 
     const jsPsych = initJsPsych({
