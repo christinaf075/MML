@@ -40,17 +40,6 @@
         return { lot: COMPLEXITY.lot[idx], bc: COMPLEXITY.bc[idx], mml: COMPLEXITY.mml[idx] }
 }
 
-    // detect if participant is using Chrome, exit task if not
-      var detectBrowser = navigator.userAgent;
-          if (detectBrowser.indexOf('Chrome') != -1)
-          {
-          }
-          else
-          {
-          alert("Study Aborted Due to Not Using Chrome")
-          window.location.href = "https://uwaterloo.sona-systems.com/";
-          }
-
     // set background colour
       document.body.style.backgroundColor = "grey";
 
