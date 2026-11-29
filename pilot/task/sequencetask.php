@@ -65,8 +65,8 @@ if (isTouchOnly) {
 
           let datapath = jsprotocol + "/data/"
           let datafilename = participantID + "_" + jsprotocol + ".csv"
-          const saveCols = ['participant_id','subject', 'age', 'sex', 'completed','Condition', 'Block', 'TrialInBlock',
-                            'response', 'NextDirection', 'CorrectOptimal', 'CorrectRaw', 'LoT_complexity', 'BC_complexity', 'MML_complexity']
+          const saveCols = ['participant_id','user_agent', 'age', 'sex', 'completed','Condition', 'Block', 'TrialInBlock',
+                            'response', 'NextDirection', 'CorrectOptimal', 'CorrectRaw', 'LoT_complexity', 'BC_complexity', 'MML_complexity','key_response','rt','ShownDirection','PredictedSwitch']
           const csvToSave = jsPsych.data.get()
             .filterCustom(function(trial) { return trial.Condition !== undefined })
             .filterColumns(saveCols)
