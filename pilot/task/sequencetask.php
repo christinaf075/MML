@@ -1,3 +1,33 @@
+<?php
+// ---- assign a unique participant ID by reserving its data file ----
+$protocol = $_POST['protocol'] ?? '';
+if (!preg_match('/^[A-Za-z0-9_-]+$/', $protocol)) {
+    http_response_code(400);
+    exit('Invalid protocol.');
+}
+
+$dataDir = __DIR__ . '/data';
+if (!is_dir($dataDir) || !is_writable($dataDir)) {
+    http_response_code(500);
+    exit('Setup error: data folder missing or not writable. Please contact the researcher.');
+}
+
+$pid = null;
+for ($i = 0; $i < 100; $i++) {
+    $candidate = (string) random_int(100000, 999999);
+    $fh = @fopen("$dataDir/{$candidate}_{$protocol}.csv", 'x');   // 'x' = create only if it doesn't exist
+    if ($fh !== false) {
+        fclose($fh);
+        $pid = $candidate;
+        break;
+    }
+}
+if ($pid === null) {
+    http_response_code(500);
+    exit('Could not assign a participant ID. Please contact the researcher.');
+}
+?>
+
 <!DOCTYPE html>
 <html>
     <head>
