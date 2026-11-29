@@ -50,6 +50,7 @@ if (isTouchOnly) {
     throw new Error("touch-only device");
 }
 
+
     // set background colour
       document.body.style.backgroundColor = "grey";
 
@@ -376,23 +377,27 @@ if (isTouchOnly) {
 
 ///////////// FUNCTIONS ///////////
 
-      function saveData (path, name, data) {
-          return new Promise((resolve,reject) => {
-            var xhr = new XMLHttpRequest();
-            xhr.onreadystatechange = function() {
-              if (this.readyState == 4 && this.status == 200) {
-                resolve('file successfully saved')
-              }
-              else if (this.status > 400) {
-                reject(this.status)
-              }
-            };
-            xhr.open('POST', "../write_data.php");
-            xhr.setRequestHeader('Content-Type', 'application/json');
-            xhr.send(JSON.stringify({filepath: path, filename: name, filedata: data}));
-          })
-      }
+function saveData (path, name, data) {
+    return new Promise((resolve, reject) => {
+      var xhr = new XMLHttpRequest();
 
+      xhr.onreadystatechange = function() {
+        if (this.readyState !== 4) return;
+
+        if (this.status >= 200 && this.status < 300) {
+          resolve('file successfully saved')
+        } else {
+          reject(this.status)
+        }
+      };
+
+      xhr.open('POST', "../write_data.php");
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.timeout = 15000;
+      xhr.ontimeout = function() { reject('timeout') };
+      xhr.send(JSON.stringify({filepath: path, filename: name, filedata: data}));
+    })
+}
     // ctx is the canvas 2D drawing context; direction: +1 = apex up, -1 = apex down
     function DrawTriangle(ctx, startx, starty, sidelength, colour, direction) {
       ctx.beginPath()
