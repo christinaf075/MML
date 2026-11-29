@@ -119,6 +119,7 @@ if (isTouchOnly) {
     // add participant data to all rows
       jsPsych.data.addProperties({
         participant_id: participantID,
+        user_agent: navigator.userAgent,
         protocol: jsprotocol,
         consent: jsconsent,
       });
