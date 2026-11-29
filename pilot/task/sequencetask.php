@@ -57,7 +57,8 @@ if ($pid === null) {
       if (jsconsent !== "Accept") {
           alert("Study Aborted for Lack of Consent");
           window.location.href = "http://www.uwaterloo.ca/psychology/";
-        };
+          throw new Error("no consent");
+        }
       if (typeof COMPLEXITY === 'undefined' || COMPLEXITY.lot.length !== 4096) {
           alert("Setup error: complexity_table.js did not load.")
           throw new Error("complexity table missing")
