@@ -1,7 +1,7 @@
 <?php
 // ---- assign a unique participant ID by reserving its data file ----
 $protocol = $_POST['protocol'] ?? '';
-if (!preg_match('/^[A-Za-z0-9_-]+$/', $protocol)) {
+if (!preg_match('/^[A-Za-z0-9_-]+\z/', $protocol)) {
     http_response_code(400);
     exit('Invalid protocol.');
 }
