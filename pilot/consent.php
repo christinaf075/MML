@@ -154,6 +154,7 @@ $protocol = 'task';   // must match the folder name that holds sequencetask.php 
       <input type="hidden" name="sonaid" value="<?php echo htmlspecialchars($sonaid, ENT_QUOTES, 'UTF-8'); ?>">
       <input type="hidden" name="protocol" value="<?php echo htmlspecialchars($protocol, ENT_QUOTES, 'UTF-8'); ?>">
       <input type="hidden" name="consent" value="Accept">
+      <input type="hidden" name="device" id="device" value="">
       <div class="choices">
         <button type="submit" id="yes">Yes, I consent to participate</button>
         <button type="button" id="no">No, I do not consent</button>
@@ -167,11 +168,31 @@ $protocol = 'task';   // must match the folder name that holds sequencetask.php 
     <p><strong>You may now close this tab.</strong></p>
   </div>
 
+  <div id="device-screen" style="display:none;">
+    <h1>Keyboard required</h1>
+    <p>Phones and tablets are not allowed for this study, and no data have been collected.</p>
+    <p>Please return using a laptop or desktop computer with a keyboard.</p>
+  </div>
+
   <script>
     // "No" never submits anything: it just swaps the screen
     document.getElementById('no').addEventListener('click', function () {
       document.getElementById('consent-screen').style.display = 'none';
       document.getElementById('declined-screen').style.display = 'block';
+    });
+
+    // Block phones and tablets here, before sequencetask.php reserves a data file.
+    // Empty data files are used to count dropouts, so these users must never reach it.
+    document.getElementById('consent-form').addEventListener('submit', function (e) {
+      var isTouchOnly = window.matchMedia('(pointer: coarse)').matches &&
+                        !window.matchMedia('(any-pointer: fine)').matches;
+      if (isTouchOnly) {
+        e.preventDefault();
+        document.getElementById('consent-screen').style.display = 'none';
+        document.getElementById('device-screen').style.display = 'block';
+        return;
+      }
+      document.getElementById('device').value = 'keyboard';
     });
   </script>
 <?php endif; ?>

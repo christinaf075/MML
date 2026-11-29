@@ -6,6 +6,16 @@ if (!preg_match('/^[A-Za-z0-9_-]+\z/', $protocol)) {
     exit('Invalid protocol.');
 }
 
+// Only reserve a data file for consenting participants who passed the device check on
+// consent.php. Empty data files are counted as dropouts, so nobody else may create one.
+if (($_POST['consent'] ?? '') !== 'Accept') {
+    exit('Study aborted for lack of consent. No data have been collected.');
+}
+if (($_POST['device'] ?? '') !== 'keyboard') {
+    exit('Phones and tablets are not allowed for this study, and no data have been collected. ' .
+         'Please return to SONA using a laptop or desktop computer with a keyboard.');
+}
+
 $dataDir = __DIR__ . '/data';
 if (!is_dir($dataDir) || !is_writable($dataDir)) {
     http_response_code(500);
