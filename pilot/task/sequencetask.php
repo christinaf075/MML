@@ -11,6 +11,7 @@
         <script src="/jspsych/jspsych-8.4.0/plugins/plugin-survey-multi-choice.js"></script>
         <script src="/jspsych/jspsych-8.4.0/plugins/plugin-html-slider-response.js"></script>
         <link rel="stylesheet" href="/jspsych/jspsych-8.4.0/css/jspsych.css">
+        <script src="complexity_table.js"></script>
     <style>
         body, .jspsych-display-element, .jspsych-content {
           color: black;
@@ -27,6 +28,17 @@
           alert("Study Aborted for Lack of Consent");
           window.location.href = "http://www.uwaterloo.ca/psychology/";
         };
+      if (typeof COMPLEXITY === 'undefined' || COMPLEXITY.lot.length !== 4096) {
+          alert("Setup error: complexity_table.js did not load.")
+          throw new Error("complexity table missing")
+}
+
+// complexity of one 12-item window (array of +1/-1), looked up from the precomputed table
+      function windowComplexity(win) {
+        let idx = 0
+        for (let j = 0; j < SEQ_LENGTH; j++) idx = (idx << 1) | (win[j] === 1 ? 1 : 0)
+        return { lot: COMPLEXITY.lot[idx], bc: COMPLEXITY.bc[idx], mml: COMPLEXITY.mml[idx] }
+}
 
     // detect if participant is using Chrome, exit task if not
       var detectBrowser = navigator.userAgent;
@@ -54,7 +66,7 @@
           let datapath = jsprotocol + "/data/"
           let datafilename = participantID + "_" + jsprotocol + ".csv"
           const saveCols = ['participant_id','subject', 'age', 'sex', 'completed','Condition', 'Block', 'TrialInBlock',
-                            'response', 'NextDirection', 'CorrectOptimal', 'CorrectRaw']
+                            'response', 'NextDirection', 'CorrectOptimal', 'CorrectRaw', 'LoT_complexity', 'BC_complexity', 'MML_complexity']
           const csvToSave = jsPsych.data.get()
             .filterCustom(function(trial) { return trial.Condition !== undefined })
             .filterColumns(saveCols)
@@ -79,11 +91,6 @@
         protocol: jsprotocol,
         consent: jsconsent,
       });
-
-      if (jsconsent === "Accept") {
-      saveData(jsprotocol + "/data/", participantID + "_started.csv", "participant_id\n" + participantID)
-        .catch(function() { /* ignore: this is only a tally */ })
-    }
 
 
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -263,6 +270,9 @@
         const currentDir = shown[i]
         const nextDir = shown[i + 1]
 
+        const cycleStart = Math.floor(i / SEQ_LENGTH) * SEQ_LENGTH
+        const cx = windowComplexity(shown.slice(cycleStart, cycleStart + SEQ_LENGTH))
+
         trials.push({
           type: jsPsychCanvasKeyboardResponse,
           canvas_size: [canvasHeight, canvasWidth],   // [height, width]
@@ -285,18 +295,23 @@
             Cycle: Math.floor(i / SEQ_LENGTH) + 1,  // which pass through the 12-item sequence
             PositionInCycle: (i % SEQ_LENGTH) + 1,
             ShownDirection: currentDir,             // triangle on screen this trial (+1 up, -1 down)
-            NextDirection: nextDir,                 // the triangle the participant is predicting
+            NextDirection: nextDir,  
+            LoT_complexity: cx.lot,
+            BC_complexity: cx.bc,
+            MML_complexity: cx.mml,               // the triangle the participant is predicting
           },
           on_finish: function(data) {
             // data.response is the key name pressed ('ArrowUp', 'ArrowDown', 'q'); data.rt is the response time in ms
             var key = String(data.response).toLowerCase()
             if (key === KEY_QUIT) {
               data.key_response = "quit"
+              data.response = null
               withdrew = true
               jsPsych.abortExperiment('The experiment was ended by pressing Q.')
               return
             }
             var predictedDir = (key === KEY_UP.toLowerCase()) ? 1 : -1
+            data.response = predictedDir
             data.key_response = (predictedDir == 1) ? "up" : "down"
             data.PredictedDirection = predictedDir
             data.PredictedSwitch = (predictedDir !== currentDir) ? 1 : 0
