@@ -26,6 +26,11 @@ if ($pid === null) {
     http_response_code(500);
     exit('Could not assign a participant ID. Please contact the researcher.');
 }
+
+// session start, taken from the server clock so it doesn't depend on the participant's computer
+$sessionStart = new DateTime('now', new DateTimeZone('America/Toronto'));
+$sessionDate = $sessionStart->format('Y-m-d');
+$sessionTime = $sessionStart->format('H:i:s');
 ?>
 
 <!DOCTYPE html>
@@ -97,7 +102,7 @@ if (isTouchOnly) {
 
           let datapath = jsprotocol + "/data/"
           let datafilename = participantID + "_" + jsprotocol + ".csv"
-          const saveCols = ['participant_id','user_agent', 'age', 'sex', 'completed','Condition', 'Block', 'TrialInBlock',
+          const saveCols = ['participant_id', 'session_date', 'session_time', 'user_agent', 'age', 'sex', 'completed','Condition', 'Block', 'TrialInBlock',
                             'response', 'NextDirection', 'CorrectOptimal', 'CorrectRaw', 'LoT_complexity', 'BC_complexity', 'MML_complexity','key_response','rt','ShownDirection','PredictedSwitch']
           const csvToSave = jsPsych.data.get()
             .filterCustom(function(trial) { return trial.Condition !== undefined })
@@ -121,6 +126,8 @@ if (isTouchOnly) {
       jsPsych.data.addProperties({
         participant_id: participantID,
         user_agent: navigator.userAgent,
+        session_date: <?php echo json_encode($sessionDate); ?>,
+        session_time: <?php echo json_encode($sessionTime); ?>,
         protocol: jsprotocol,
         consent: jsconsent,
       });
